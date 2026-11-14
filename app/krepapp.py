@@ -11,6 +11,7 @@ from flask import current_app
 from os import environ
 from .kreprubrics import iDefault
 from .kreprubrics import rubricsdb
+from .rag_utils import query_remedies
 
 from flask import (
     Blueprint, flash, g, redirect, render_template, request, session, url_for
@@ -62,6 +63,23 @@ def reset():
     session["meds"].clear()
     flash('All selections cleared', 'warning')
     return redirect(url_for('krepapp.home'))
+
+
+@bp.route("/nlp")
+def nlp():
+    return render_template('nlp.html')
+
+@bp.route('/api/v1/nlp/search', methods=['GET'])
+def nlpSearch():
+    if 'query' not in request.args:
+        return pageNotFound(404)
+    query = request.args['query']
+    # Placeholder for NLP processing logic
+    # In a real application, you would process the query and return results
+    results = f"Work in progress: NLP search for '{query}' is not yet implemented."
+    results = query_remedies(query, top_k=5)
+    return jsonify({"results": results})
+
 
 
 @bp.route('/api/v1/add/<string:rub>')

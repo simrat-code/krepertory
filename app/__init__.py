@@ -6,6 +6,9 @@
 # pip install pyuwsgi
 # uwsgi --ini wsgi.ini
 #
+# python wsgi.py
+# http://127.0.0.1:5000/krep/home
+#
 # [wsgi:krep.sock] <--> [nginx] <--> [client]
 #
 
@@ -14,6 +17,7 @@ from flask import Flask
 
 from . import krepapp
 from . import krepconfig
+from . import rag_utils
 
 
 def create_app():

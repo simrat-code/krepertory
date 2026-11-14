@@ -40,6 +40,9 @@
             <div class="p-3">
                 <a class="btn btn-outline-light" href="{{ url_for('krepapp.reset') }}">Clear</a>
             </div>
+            <div class="p-3">
+                <a class="btn btn-outline-light" href="{{ url_for('krepapp.nlp') }}">NLP</a>
+            </div>
         </div>
 
         {% for category, message in get_flashed_messages(with_categories=true) -%}
@@ -56,5 +59,7 @@
         {%- endfor %}
 
         {% block main %}{% endblock %}
+        <p class="small text-muted mx-4">Disclaimer: This website and its repertory information are provided for informational and educational purposes only. They are not a substitute for professional medical advice, diagnosis, or treatment, and are not clinically verified. Consult a qualified healthcare professional about any health concern. If you think you may be experiencing a medical emergency, contact your local emergency services.</p>
+        {% block scripts %}{% endblock %}
     </body>
 </html>

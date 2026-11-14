@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Symptom Search{% endblock %}
+
+{% block main %}
+	<style>
+		.nlp-page { color: #172033; font: 16px/1.5 system-ui, sans-serif; }
+		label { display: block; margin: 1.25rem 0 .4rem; font-weight: 600; }
+		textarea { box-sizing: border-box; display: block; width: 100%; min-height: 120px; padding: .75rem; border: 1px solid #aeb9c8; border-radius: 6px; font: inherit; }
+		#results { min-height: 200px; background: #f7f9fc; }
+		button { margin-top: .8rem; padding: .65rem 1rem; border: 0; border-radius: 6px; color: white; background: #2563eb; font: inherit; cursor: pointer; }
+		button:disabled { opacity: .6; cursor: wait; }
+		#status { min-height: 1.5em; color: #526075; }
+	</style>
+	<main class="container-fluid px-4 nlp-page">
+		<h1>Symptom Search</h1>
+		<p>Describe your symptoms in your own words to search for relevant results.</p>
+		<form id="search-form">
+			<label for="query">Your symptoms</label>
+			<textarea id="query" name="query" placeholder="Describe what you are experiencing…" required></textarea>
+			<button id="search-button" type="submit">Search</button>
+		</form>
+		<label for="results">Results</label>
+		<textarea id="results" readonly aria-live="polite" placeholder="Results will appear here."></textarea>
+		<p id="status" role="status" aria-live="polite">Ready. Enter your symptoms and select Search.</p>
+	</main>
+
+	{% endblock %}
+
+	{% block scripts %}
+	<script>
+		const form = document.getElementById('search-form');
+		const queryField = document.getElementById('query');
+		const resultField = document.getElementById('results');
+		const status = document.getElementById('status');
+		const button = document.getElementById('search-button');
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const query = queryField.value.trim();
+			if (!query) return;
+
+			button.disabled = true;
+			resultField.value = '';
+			status.textContent = 'Searching…';
+			try {
+				const searchUrl = new URL("{{ url_for('krepapp.nlpSearch') }}", window.location.origin);
+				searchUrl.searchParams.set('query', query);
+				const response = await fetch(searchUrl);
+				if (!response.ok) throw new Error(`Search request failed (${response.status}).`);
+				const data = await response.json();
+				const matches = data.results ?? data.matches ?? data;
+				resultField.value = typeof matches === 'string' ? matches : JSON.stringify(matches, null, 2);
+				status.textContent = Array.isArray(matches) && matches.length === 0 ? 'No results found.' : 'Search complete.';
+			} catch (error) {
+				status.textContent = error.message || 'Unable to search. Please try again.';
+			} finally {
+				button.disabled = false;
+			}
+		});
+	</script>
+	{% endblock %}
