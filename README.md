@@ -8,3 +8,7 @@ for local run:
 $ gunicorn --bind 127.0.0.1:5000 wsgi:app
 
 launch browser > enter "http://127.0.0.1:5000/krep/home"
+
+## on windows
+$ python wsgi.py
+http://127.0.0.1:5000/krep/home
